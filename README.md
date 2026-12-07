@@ -1,5 +1,7 @@
 # 接口自动化测试框架（Pytest + Requests + Flask Mock + Allure + CI）
 
+[![Api Auto Test](https://github.com/DLuffy0/api-test-framework/actions/workflows/api_test.yml/badge.svg?branch=main)](https://github.com/DLuffy0/api-test-framework/actions/workflows/api_test.yml)
+
 面向接口回归的测试工程骨架：统一请求封装、YAML 数据驱动、JSON Schema 校验、接口与数据库双检、Allure 报告与 CI 质量门禁。业务场景为文章 / 商品 / 订单 / 评论 / 用户五个模块，全部由本地 Flask + SQLite Mock 提供，不依赖公网 API。
 
 > 本项目基于开源仓库 [StillStream-ink/reqres-api-pytest-allure](https://github.com/StillStream-ink/reqres-api-pytest-allure) 二次开发。原作者实现了框架主干，本仓库在此基础上做了下述改造，改造内容与验证情况见下文。
