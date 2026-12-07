@@ -1,5 +1,5 @@
 -- MySQL 初始化脚本：创建表 + 预置数据（适配 Docker 环境）
--- 包含文章、用户、商品、订单 四个模块
+-- 包含文章、用户、商品、订单、评论 五个模块，字段与 common/mock_server.py 的 SQLite 建表保持一致
 
 -- ==================== 1. 文章表 ====================
 CREATE TABLE IF NOT EXISTS posts (
@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS products (
     id INT PRIMARY KEY AUTO_INCREMENT,
     name VARCHAR(255) NOT NULL,
     price DECIMAL(10, 2),
+    discount DECIMAL(3, 2) DEFAULT 0.00,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -34,6 +35,15 @@ CREATE TABLE IF NOT EXISTS orders (
     product_id INT,
     quantity INT,
     status VARCHAR(50),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- ==================== 5. 评论表 ====================
+CREATE TABLE IF NOT EXISTS comments (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    post_id INT,
+    content TEXT,
+    user_id INT DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -54,11 +64,16 @@ INSERT INTO users (id, name, username, email) VALUES
 (2, '李四', 'lisi', 'lisi@test.com');
 
 -- 预置商品数据（2个）
-INSERT INTO products (id, name, price) VALUES
-(1, '智能手表', 299.00),
-(2, '无线耳机', 89.00);
+INSERT INTO products (id, name, price, discount) VALUES
+(1, '智能手表', 299.00, 0.10),
+(2, '无线耳机', 89.00, 0.05);
 
 -- 预置订单数据（2条）
 INSERT INTO orders (id, user_id, product_id, quantity, status) VALUES
 (1, 1, 1, 2, 'pending'),
 (2, 2, 2, 1, 'shipped');
+
+-- 预置评论数据（2条）
+INSERT INTO comments (id, post_id, content, user_id) VALUES
+(1, 1, '这是一条测试评论1', 1),
+(2, 1, '这是一条测试评论2', 1);

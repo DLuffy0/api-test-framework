@@ -69,7 +69,7 @@ class TestPostAPI:
             assert isinstance(data, list)
             assert len(data) >= 2
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, posts_list_schema, "文章列表")
 
     @allure.feature("文章模块")
@@ -85,7 +85,7 @@ class TestPostAPI:
             data = resp.json()
             assert data["id"] == new_post_id
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, post_detail_schema, "单篇文章")
 
     @allure.feature("文章模块")
@@ -101,7 +101,7 @@ class TestPostAPI:
             data = resp.json()
             assert data["id"] == post_id
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, post_detail_schema, f"单篇文章ID={post_id}")
 
     @allure.feature("文章模块")
@@ -126,7 +126,7 @@ class TestPostAPI:
             assert data["title"] == json_body["title"]
             assert "id" in data
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, post_create_schema, "创建文章")
 
     @allure.feature("文章模块")
@@ -149,7 +149,7 @@ class TestPostAPI:
             data = resp.json()
             assert data["title"] == json_body["title"]
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, post_detail_schema, "修改文章")
 
     @allure.feature("文章模块")
@@ -192,7 +192,7 @@ class TestPostAPI:
             expected = {"title": json_body["title"], "body": json_body["body"]}
             check_and_assert("posts", post_id, expected)
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(resp.json(), post_create_schema, "创建文章(DB双检)")
 
     @allure.feature("文章模块")
@@ -221,7 +221,7 @@ class TestPostAPI:
             expected = {"title": json_body["title"], "body": json_body["body"]}
             check_and_assert("posts", post_id, expected)
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(resp.json(), post_detail_schema, "修改文章(DB双检)")
 
     # ==================== 商品模块 ====================
@@ -238,7 +238,7 @@ class TestPostAPI:
             assert isinstance(data, list)
             assert len(data) >= 2
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, products_list_schema, "商品列表")
 
     @allure.feature("商品模块")
@@ -258,7 +258,7 @@ class TestPostAPI:
             assert data["name"] == json_body["name"]
             assert "id" in data
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, product_create_schema, "创建商品")
 
     @allure.feature("商品模块")
@@ -282,7 +282,7 @@ class TestPostAPI:
             assert data["id"] == product_id
             assert data["name"] == "单测商品"
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, product_detail_schema, "单个商品")
 
     @allure.feature("商品模块")
@@ -309,7 +309,7 @@ class TestPostAPI:
             assert data["name"] == update_body["name"]
             assert data["price"] == update_body["price"]
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, product_detail_schema, "修改商品")
 
     @allure.feature("商品模块")
@@ -353,7 +353,7 @@ class TestPostAPI:
             expected = {"name": json_body["name"], "price": json_body["price"]}
             check_and_assert("products", product_id, expected)
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(resp.json(), product_create_schema, "创建商品(DB双检)")
 
     @allure.feature("商品模块")
@@ -382,7 +382,7 @@ class TestPostAPI:
             expected = {"name": json_body["name"], "price": json_body["price"]}
             check_and_assert("products", product_id, expected)
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(resp.json(), product_detail_schema, "修改商品(DB双检)")
 
     # ==================== 订单模块 ====================
@@ -399,7 +399,7 @@ class TestPostAPI:
             assert isinstance(data, list)
             assert len(data) >= 2
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, orders_list_schema, "订单列表")
 
     @allure.feature("订单模块")
@@ -419,7 +419,7 @@ class TestPostAPI:
             assert data["user_id"] == json_body["user_id"]
             assert "id" in data
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, order_create_schema, "创建订单")
 
     @allure.feature("订单模块")
@@ -441,7 +441,7 @@ class TestPostAPI:
             data = resp.json()
             assert data["id"] == order_id
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, order_detail_schema, "单个订单")
 
     @allure.feature("订单模块")
@@ -467,7 +467,7 @@ class TestPostAPI:
             assert data["status"] == update_body["status"]
             assert data["quantity"] == update_body["quantity"]
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, order_detail_schema, "修改订单")
 
     @allure.feature("订单模块")
@@ -505,7 +505,7 @@ class TestPostAPI:
             expected = {"user_id": json_body["user_id"], "quantity": json_body["quantity"], "status": json_body["status"]}
             check_and_assert("orders", order_id, expected)
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(resp.json(), order_create_schema, "创建订单(DB双检)")
 
     @allure.feature("订单模块")
@@ -530,7 +530,7 @@ class TestPostAPI:
             expected = {"quantity": json_body["quantity"], "status": json_body["status"]}
             check_and_assert("orders", order_id, expected)
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(resp.json(), order_detail_schema, "修改订单(DB双检)")
 
     # ==================== 评论模块 ====================
@@ -547,7 +547,7 @@ class TestPostAPI:
             assert isinstance(data, list)
             assert len(data) >= 2
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, comments_list_schema, "评论列表")
 
     @allure.feature("评论模块")
@@ -567,7 +567,7 @@ class TestPostAPI:
             assert data["content"] == json_body["content"]
             assert "id" in data
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, comment_create_schema, "创建评论")
 
     @allure.feature("评论模块")
@@ -591,7 +591,7 @@ class TestPostAPI:
             assert data["id"] == comment_id
             assert data["content"] == "单测评论"
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, comment_detail_schema, "单个评论")
 
     @allure.feature("评论模块")
@@ -617,7 +617,7 @@ class TestPostAPI:
             data = resp.json()
             assert data["content"] == update_body["content"]
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, comment_detail_schema, "修改评论")
 
     @allure.feature("评论模块")
@@ -658,7 +658,7 @@ class TestPostAPI:
             expected = {"content": json_body["content"], "user_id": json_body["user_id"]}
             check_and_assert("comments", comment_id, expected)
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(resp.json(), comment_create_schema, "创建评论(DB双检)")
 
     @allure.feature("评论模块")
@@ -684,5 +684,5 @@ class TestPostAPI:
             expected = {"content": json_body["content"]}
             check_and_assert("comments", comment_id, expected)
 
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(resp.json(), comment_detail_schema, "修改评论(DB双检)")

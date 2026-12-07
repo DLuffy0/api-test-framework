@@ -20,10 +20,9 @@ report.html
 .vscode/
 .idea/
 
-# 自定义reports输出目录（你项目里有reports文件夹，加上）
+# 自定义报告输出目录
 reports/
 .env
-allure-history/
 .tmp-pip/
 test_mock.db
 test_output.txt

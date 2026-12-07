@@ -129,7 +129,7 @@ def init_db():
                 status TEXT
             )
         """)
-        # 5. 🆕 评论表
+        # 5. 评论表
         c.execute("DROP TABLE IF EXISTS comments")
         c.execute("""
             CREATE TABLE comments (
@@ -170,7 +170,7 @@ def init_db():
         ]
         c.executemany("INSERT INTO orders (id, user_id, product_id, quantity, status) VALUES (?, ?, ?, ?, ?)", preset_orders)
 
-        # 🆕 预置数据：评论
+        # 预置数据：评论
         preset_comments = [
             (1, 1, "这是一条测试评论1", 1),
             (2, 1, "这是一条测试评论2", 1),

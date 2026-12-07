@@ -17,7 +17,7 @@ TIMEOUT = ENV_CONFIG["timeout"]
 base_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 test_data = read_yaml(os.path.join(base_path, "config/test_data.yaml"))
 
-# 修复：update_body 直接内联定义，不依赖 YAML 中不存在的 post 键
+# 更新请求体内联定义，不依赖 YAML 中的 post 键
 UPDATE_BODY = {
     "title": "链路测试-更新后的标题",
     "body": "链路测试-更新后的内容",
@@ -37,7 +37,7 @@ USER_UPDATE_BODY = {
 def test_post_full_flow():
     """
     完整业务链路：创建帖子 → 查询帖子 → 更新帖子 → 删除帖子
-    修复：动态创建帖子，不依赖固定ID，避免数据污染
+    用例内动态创建帖子，不依赖固定 ID，避免数据污染
     """
     # 步骤0：创建新帖子（避免删固定ID影响其他用例）
     logger.info("【步骤0】创建测试帖子")
@@ -60,7 +60,7 @@ def test_post_full_flow():
         assert isinstance(data, dict), "接口返回不是json对象"
         logger.info(f"查询帖子结果：{data}")
         assert data["id"] == post_id
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data, post_detail_schema, "帖子详情(全流程)")
 
         # 步骤2：更新帖子
@@ -72,7 +72,7 @@ def test_post_full_flow():
         assert isinstance(data_put, dict), "接口返回不是json对象"
         logger.info(f"更新帖子结果：{data_put}")
         assert data_put["title"] == UPDATE_BODY["title"]
-        # 🆕 JSON Schema 校验
+        # JSON Schema 校验
         validate_with_step(data_put, post_detail_schema, "帖子更新(全流程)")
 
         # 步骤3：删除帖子
@@ -91,7 +91,7 @@ def test_post_full_flow():
             pass
 
 
-# ✅ 已改为条件跳过：默认跳过，设置环境变量 RUN_SKIPPED=1 时执行
+# 条件跳过：默认跳过，设置环境变量 RUN_SKIPPED=1 时执行
 @pytest.mark.skipif(os.getenv("RUN_SKIPPED") != "1", reason="设置环境变量 RUN_SKIPPED=1 可启用")
 @allure.feature("用户模块")
 @allure.story("用户信息全流程")
@@ -111,7 +111,7 @@ def test_user_full_flow():
     assert isinstance(data, dict), "接口返回不是json对象"
     logger.info(f"用户详情：{data}")
     assert data["id"] == user_id
-    # 🆕 JSON Schema 校验
+    # JSON Schema 校验
     validate_with_step(data, user_schema, "用户信息(全流程)")
 
     # 步骤2：更新用户信息
@@ -168,7 +168,7 @@ def test_post_put_empty_body():
     requests.delete(f"{BASE_URL}/posts/{post_id}", timeout=TIMEOUT)
 
 
-# ✅ 已改为条件跳过：默认跳过，设置环境变量 RUN_SKIPPED=1 时执行
+# 条件跳过：默认跳过，设置环境变量 RUN_SKIPPED=1 时执行
 @pytest.mark.skipif(os.getenv("RUN_SKIPPED") != "1", reason="设置环境变量 RUN_SKIPPED=1 可启用")
 @allure.feature("帖子模块")
 @allure.story("参数化-非法ID查询")

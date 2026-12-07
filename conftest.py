@@ -8,7 +8,6 @@ import requests
 import platform
 import allure
 import shutil
-from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -23,36 +22,41 @@ DB_NAME = ENV_CONFIG["db_name"]
 ENV_NAME = ENV_CONFIG["env_name"]
 
 
-# ==================== 测试报告存档（历史趋势图） ====================
-def archive_results():
-    """把上一轮结果归档到 history/ 目录，并写入本轮开始时间标记。
+# ==================== 报告目录准备（每轮清空） ====================
+def prepare_results_dir():
+    """每轮测试开始前清空 allure-results/，保证目录里只有本轮结果。
 
-    多次运行的结果会一直堆在 allure-results 里，若门禁统计全部文件，
-    连跑两轮就会显示 144 条。这里只做两件事：复制归档 + 打时间戳标记，
-    不删除任何结果文件；质量门禁按该标记只统计本轮产生的用例。
+    allure-results 是追加写入的：每跑一次就新增一套 result.json 与附件
+    （文件名是 UUID，不会覆盖），不清空会让多轮结果叠加——连跑两轮门禁
+    统计成 144 条，`allure serve` 也会把多轮数字加在一起。Allure 官方的
+    `--clean-alluredir` 与这里是同一个意图。
+
+    清空后写入 .session_start 时间戳，质量门禁按该时刻只统计本轮文件。
     """
     results_dir = "allure-results"
-    history_dir = "allure-history"
     os.makedirs(results_dir, exist_ok=True)
 
-    entries = [n for n in os.listdir(results_dir) if n != ".session_start"]
-    if entries:
-        os.makedirs(history_dir, exist_ok=True)
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        archive_path = os.path.join(history_dir, timestamp)
+    removed = 0
+    for name in os.listdir(results_dir):
+        path = os.path.join(results_dir, name)
         try:
-            shutil.copytree(results_dir, archive_path, dirs_exist_ok=True)
-            logger.info(f"📦 历史结果已存档: {archive_path}")
-        except FileExistsError:
-            logger.warning(f"⚠️ 历史结果已存在，跳过存档: {archive_path}")
+            if os.path.isdir(path):
+                shutil.rmtree(path)
+            else:
+                os.remove(path)
+            removed += 1
+        except OSError as e:
+            logger.warning(f"⚠️ 清理旧结果失败: {path} ({e})")
+    if removed:
+        logger.info(f"🧹 已清理上一轮结果 {removed} 项，本轮重新生成")
 
     # 本轮开始时间：质量门禁只统计 mtime 不早于该时刻的结果文件
     with open(os.path.join(results_dir, ".session_start"), "w", encoding="utf-8") as f:
         f.write(str(time.time()))
 
 
-# 在 session 开始时执行归档
-archive_results()
+# 在 session 开始时准备干净的结果目录
+prepare_results_dir()
 
 
 # ==================== 自动启动 Mock 服务 ====================

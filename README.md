@@ -12,7 +12,7 @@
 |----|------|
 | 定位 | 接口自动化回归框架，验证接口契约、数据落库一致性与参数边界行为 |
 | 被测对象 | 本地 Flask + SQLite Mock，5 个业务模块，零外部依赖 |
-| 技术栈 | Python 3.12、pytest、requests、Flask、SQLite、Allure、jsonschema、GitHub Actions |
+| 技术栈 | Python 3.11 / 3.12（本机 3.12，CI 与 Docker 镜像使用 3.11）、pytest、requests、Flask、SQLite、Allure、jsonschema、GitHub Actions |
 | 报告 | Allure（步骤级附件）+ 质量门禁通过率统计 |
 | 适用场景 | 接口回归、契约测试、参数边界与异常路径验证 |
 
@@ -40,7 +40,7 @@
 
 ```bash
 git clone <你的仓库地址>
-cd reqres-api-pytest-allure
+cd api-test-framework
 python -m pip install -r requirements.txt
 ```
 
@@ -88,6 +88,26 @@ python tools/gen_case_yaml.py
 
 > 仓库不包含任何 API Key。`.env`、`allure-results/`、`reports/` 均不入库。
 
+### 6. Docker 运行（可选）
+
+`docker-compose.yml` 编排三个容器：`mysql`（healthy 后启动）、`mock`（Flask Mock 服务）、`test`（等待 Mock 就绪后执行全量用例）。`mock` 与 `test` 通过 bind mount 共用同一个 `test_mock.db`，**该文件必须先存在**——直接 compose 时若缺失，Docker 会把它创建成目录，SQLite 随即报错。
+
+```bash
+# 1. 先创建空的数据库文件（Linux/macOS 用 touch，Windows PowerShell 用 ni test_mock.db -ItemType File）
+touch test_mock.db
+
+# 2. 构建并启动，等 test 容器跑完
+docker compose up -d --build
+
+# 3. 查看测试容器输出（含 pytest 结果与退出码）
+docker compose logs -f test
+
+# 4. 停止并清理容器（保留 mysql 数据卷）
+docker compose down
+```
+
+端口占用：Mock `5000`，MySQL `3307`（映射到容器内 3306）。容器内设置了 `RUN_SKIPPED=1`，因此 5 条条件跳过用例也会执行。
+
 ---
 
 ## 四、模块与用例覆盖
@@ -98,8 +118,8 @@ python tools/gen_case_yaml.py
 |------|------|
 | `cases/test_api_demo.py` | 文章 / 商品 / 订单 / 评论的 CRUD、Schema 校验、接口与数据库双检 |
 | `cases/test_api_data_driven.py` | 文章模块 YAML 数据驱动、响应结构校验、业务链路 |
-| `cases/test_user_flow.py` | 帖子与用户全流程、404 异常、空 body 兼容、非法 ID 参数化（默认跳过） |
-| `cases/test_mysql_demo.py` | MySQL 落库一致性（当前 Mock 使用 SQLite，默认跳过） |
+| `cases/test_user_flow.py` | 帖子 / 用户业务链路、404 异常、空 body 兼容、非法 ID 参数化（用户全流程 1 条 + 非法 ID 参数化 4 条默认跳过，需设置 `RUN_SKIPPED=1`） |
+| `cases/test_mysql_demo.py` | 落库一致性校验：创建 / 更新后直连数据库读取，比对接口返回与库内记录（当前 `USE_MYSQL=False`，连的是同一个 SQLite 库，故默认执行而非跳过） |
 | `cases/test_performance.py` | 性能相关用例 |
 
 本次新增 `cases/test_edge_cases.py`，共 8 条：
@@ -127,7 +147,9 @@ python tools/gen_case_yaml.py
 Allure 报告按 Feature / Story 组织，每个用例内含请求、响应、数据库记录与 Schema 校验步骤附件，失败可直接定位到具体环节。
 
 - 报告执行环境信息由 `conftest.py` 自动写入 `allure-results/environment.properties`。
-- 本地报告产物：`allure-results/`，通过 `allure serve` 查看。
+- 本地报告产物：`allure-report/index.html`（HTML，双击或 `allure open allure-report` 打开），原始结果在 `allure-results/`。
+- `conftest.py` 在每轮测试开始前清空 `allure-results/`（与 Allure 官方 `--clean-alluredir` 同一意图），因此该目录始终只含本轮结果：门禁统计、`allure serve` 与报告生成看到的都是同一轮数字，不会因多次运行叠加。
+- 上述目录均在 `.gitignore` 中，不入库；仓库内只保留 `docs/images/allure-overview.png` 概览截图。
 - CI：已配置 GitHub Actions 流水线：push / PR 触发回归，质量门禁在通过率低于阈值时阻断流水线。运行记录以仓库 Actions 页面为准。
 - Docker 版流水线为手动触发，本地已用 Docker Compose 实测通过（见下方 Docker 实测）。
 
@@ -137,11 +159,11 @@ Allure 报告按 Feature / Story 组织，每个用例内含请求、响应、�
 |----|------|
 | 命令 | `python -m pytest cases/ -v` |
 | 结果 | 67 passed, 5 skipped, 0 failed |
-| 耗时 | 约 9–17s（两次实测 8.67s / 17.05s，受冷启动影响） |
+| 耗时 | 约 9–17s（多次实测 8.67s / 17.05s / 14.04s，受冷启动影响） |
 | 环境 | Windows + 本地 Flask Mock（SQLite） |
 | 测试日期 | 2026-12-07、2026-12-08 两次实测 |
 
-5 条 skipped 均来自 `test_user_flow.py` 的既有条件跳过（需设置 `RUN_SKIPPED=1` 才执行），非本次改动引入。
+5 条 skipped 均来自 `test_user_flow.py` 的既有条件跳过（用户全流程 1 条 + 非法 ID 参数化 4 条，需设置 `RUN_SKIPPED=1` 才执行），非本次改动引入。
 
 > 说明：以上数字均来自本机实际执行输出，未经估算。
 

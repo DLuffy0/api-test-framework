@@ -53,6 +53,15 @@ class TestPerformance:
 
         elapsed_times = [r["elapsed"] for r in successful if r.get("elapsed", 0) > 0]
 
+        # 响应时间统计（无成功请求时统一显示无数据）
+        if elapsed_times:
+            rt_avg = f"{statistics.mean(elapsed_times):.3f}s"
+            rt_max = f"{max(elapsed_times):.3f}s"
+            rt_min = f"{min(elapsed_times):.3f}s"
+            rt_p95 = f"{sorted(elapsed_times)[int(len(elapsed_times) * 0.95)]:.3f}s"
+        else:
+            rt_avg = rt_max = rt_min = rt_p95 = "无有效数据"
+
         # 生成报告
         report = f"""
 📊 性能测试报告
@@ -65,10 +74,10 @@ class TestPerformance:
 📈 成功率: {success_rate:.2f}%
 
 ⏱️  响应时间统计（仅成功请求）:
-   - 平均: {statistics.mean(elapsed_times):.3f}s" if elapsed_times else "   - 无有效数据"
-   - 最大: {max(elapsed_times):.3f}s" if elapsed_times else "   - 无有效数据"
-   - 最小: {min(elapsed_times):.3f}s" if elapsed_times else "   - 无有效数据"
-   - P95: {sorted(elapsed_times)[int(len(elapsed_times) * 0.95)]:.3f}s" if elapsed_times else "   - 无有效数据"
+   - 平均: {rt_avg}
+   - 最大: {rt_max}
+   - 最小: {rt_min}
+   - P95: {rt_p95}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
         allure.attach(report, name="性能报告", attachment_type=allure.attachment_type.TEXT)
@@ -115,6 +124,14 @@ class TestPerformance:
 
         elapsed_times = [r["elapsed"] for r in successful if r.get("elapsed", 0) > 0]
 
+        if elapsed_times:
+            rt_avg = f"{statistics.mean(elapsed_times):.3f}s"
+            rt_max = f"{max(elapsed_times):.3f}s"
+            rt_min = f"{min(elapsed_times):.3f}s"
+            rt_p95 = f"{sorted(elapsed_times)[int(len(elapsed_times) * 0.95)]:.3f}s"
+        else:
+            rt_avg = rt_max = rt_min = rt_p95 = "无有效数据"
+
         report = f"""
 📊 性能测试报告（POST /posts）
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -126,10 +143,10 @@ class TestPerformance:
 📈 成功率: {success_rate:.2f}%
 
 ⏱️  响应时间统计:
-   - 平均: {statistics.mean(elapsed_times):.3f}s" if elapsed_times else "   - 无有效数据"
-   - 最大: {max(elapsed_times):.3f}s" if elapsed_times else "   - 无有效数据"
-   - 最小: {min(elapsed_times):.3f}s" if elapsed_times else "   - 无有效数据"
-   - P95: {sorted(elapsed_times)[int(len(elapsed_times) * 0.95)]:.3f}s" if elapsed_times else "   - 无有效数据"
+   - 平均: {rt_avg}
+   - 最大: {rt_max}
+   - 最小: {rt_min}
+   - P95: {rt_p95}
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 """
         allure.attach(report, name="性能报告", attachment_type=allure.attachment_type.TEXT)

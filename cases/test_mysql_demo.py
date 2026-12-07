@@ -30,7 +30,7 @@ def test_mysql_create_post():
     post_id = resp.json()["id"]
     allure.attach(f"创建文章ID: {post_id}", "接口响应")
 
-  # 直连数据库校验落库（自动适配 MySQL 或 SQLite）
+    # 直连数据库校验落库（自动适配 MySQL 或 SQLite）
     ph = "%s" if USE_MYSQL else "?"
     conn = get_db()
     try:

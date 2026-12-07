@@ -20,13 +20,8 @@ jobs:
       - name: Build Docker images
         run: docker compose build
 
-      - name: Run smoke tests (fast)
-        run: docker compose run --rm test pytest -m smoke -v --alluredir=allure-results
-        if: github.event_name == 'pull_request'
-
       - name: Run full regression (Docker)
         run: docker compose up --abort-on-container-exit --exit-code-from test
-        if: github.event_name != 'pull_request'
         timeout-minutes: 10
 
       - name: Upload Allure Results
@@ -38,14 +33,14 @@ jobs:
 
       - name: Install Python dependencies (for quality gate)
         run: |
-          python -m pip install --upgrade pip
-          pip install pytest requests allure-pytest pyyaml flask tenacity pymysql
+          python3 -m pip install --upgrade pip
+          python3 -m pip install pytest requests allure-pytest pyyaml flask tenacity pymysql
 
       - name: Quality gate check
         run: |
           if [ -d "allure-results" ]; then
-            python common/quality_gate.py --dir allure-results --threshold 90
+            python3 common/quality_gate.py --dir allure-results --threshold 90
           else
             echo "⚠️ No test results found, skipping quality gate"
+            exit 1
           fi
-        if: github.event_name != 'pull_request'

@@ -37,7 +37,6 @@ def load_api_definitions():
 def build_template_case(name, api_def):
     """按接口定义生成一条数据驱动用例的本地模板"""
     method = str(api_def.get("method", "GET")).upper()
-    url = str(api_def.get("url", "")).replace("{", "").replace("}", "")
     expect_code = api_def.get("expect_code", 200)
 
     case = {

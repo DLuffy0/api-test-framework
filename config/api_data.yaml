@@ -30,7 +30,7 @@ posts_delete:
   method: "DELETE"
   expect_code: 200
 
-# ==================== 🆕 商品模块（完整 CRUD） ====================
+# ==================== 商品模块（完整 CRUD） ====================
 products_list:
   url: "/products"
   method: "GET"

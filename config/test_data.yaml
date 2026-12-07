@@ -68,7 +68,7 @@ user_info:
     equal: {"id": 2}
     has_keys: ["name"]
 
-# ========== 业务链路：文章完整生命周期（适配jsonplaceholder） ==========
+# ========== 业务链路：文章完整生命周期 ==========
 post_flow_get:
   name: 业务链路-查询文章
   method: GET
@@ -94,12 +94,4 @@ post_flow_delete:
   method: DELETE
   url: /posts/{flow_post_id}
   expect_code: 200
-
-# ===================== MySQL数据库配置（新增） =====================
-db:
-  host: "127.0.0.1"
-  port: 3306
-  user: "root"
-  pwd: ""
-  db: "api_test_db"
 
