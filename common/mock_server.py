@@ -114,7 +114,8 @@ def init_db():
             CREATE TABLE products (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 name TEXT NOT NULL,
-                price REAL
+                price REAL,
+                discount REAL DEFAULT 0.0
             )
         """)
         # 4. 订单表
@@ -157,10 +158,10 @@ def init_db():
 
         # 预置数据：商品
         preset_products = [
-            (1, "智能手表", 299.00),
-            (2, "无线耳机", 89.00),
+            (1, "智能手表", 299.00, 0.10),
+            (2, "无线耳机", 89.00, 0.05),
         ]
-        c.executemany("INSERT INTO products (id, name, price) VALUES (?, ?, ?)", preset_products)
+        c.executemany("INSERT INTO products (id, name, price, discount) VALUES (?, ?, ?, ?)", preset_products)
 
         # 预置数据：订单
         preset_orders = [
@@ -312,6 +313,37 @@ def update_user(user_id):
 
 
 # ==================== 商品模块 API（完整 CRUD） ====================
+def validate_product_payload(data, require_all=False):
+    """校验商品入参，返回错误信息列表（空列表表示通过）
+
+    require_all=True 用于 POST（name/price 必填）；
+    PUT 为部分更新，仅校验实际传入的字段。
+    """
+    errors = []
+    is_number = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)
+
+    if require_all or "name" in data:
+        name = data.get("name")
+        if not isinstance(name, str) or not name.strip():
+            errors.append("name 必填，且必须为非空字符串")
+
+    if require_all or "price" in data:
+        price = data.get("price")
+        if not is_number(price):
+            errors.append("price 必填，且必须为数字")
+        elif price < 0:
+            errors.append("price 不能为负数")
+
+    if "discount" in data:
+        discount = data.get("discount")
+        if not is_number(discount):
+            errors.append("discount 必须为数字")
+        elif not 0 <= discount <= 1:
+            errors.append("discount 必须在 0~1 之间")
+
+    return errors
+
+
 @app.route('/products', methods=['GET'])
 def get_products():
     conn = get_db()
@@ -341,17 +373,22 @@ def get_product(product_id):
 @app.route('/products', methods=['POST'])
 def create_product():
     data = request.get_json() or {}
+    errors = validate_product_payload(data, require_all=True)
+    if errors:
+        return jsonify({"error": "参数校验失败", "details": errors}), 400
+
     conn = get_db()
     try:
         c = conn.cursor()
-        c.execute("INSERT INTO products (name, price) VALUES (?, ?)",
-                  (data.get('name'), data.get('price')))
+        c.execute("INSERT INTO products (name, price, discount) VALUES (?, ?, ?)",
+                  (data.get('name'), data.get('price'), data.get('discount', 0.0)))
         conn.commit()
         new_id = c.lastrowid
         return jsonify({
             "id": new_id,
             "name": data.get('name'),
-            "price": data.get('price')
+            "price": data.get('price'),
+            "discount": data.get('discount', 0.0)
         }), 201
     finally:
         conn.close()
@@ -360,6 +397,10 @@ def create_product():
 @app.route('/products/<int:product_id>', methods=['PUT'])
 def update_product(product_id):
     data = request.get_json() or {}
+    errors = validate_product_payload(data)
+    if errors:
+        return jsonify({"error": "参数校验失败", "details": errors}), 400
+
     conn = get_db()
     try:
         c = conn.cursor()
@@ -367,13 +408,14 @@ def update_product(product_id):
         if not c.fetchone():
             return jsonify({"error": "Not found"}), 404
 
-        c.execute("SELECT name, price FROM products WHERE id = ?", (product_id,))
+        c.execute("SELECT name, price, discount FROM products WHERE id = ?", (product_id,))
         old = c.fetchone()
         new_name = data.get('name', old['name'])
         new_price = data.get('price', old['price'])
+        new_discount = data.get('discount', old['discount'])
 
-        c.execute("UPDATE products SET name=?, price=? WHERE id=?",
-                  (new_name, new_price, product_id))
+        c.execute("UPDATE products SET name=?, price=?, discount=? WHERE id=?",
+                  (new_name, new_price, new_discount, product_id))
         conn.commit()
 
         c.execute("SELECT * FROM products WHERE id = ?", (product_id,))

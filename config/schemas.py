@@ -45,32 +45,35 @@ products_list_schema = {
     "type": "array",
     "items": {
         "type": "object",
-        "required": ["id", "name", "price"],
+        "required": ["id", "name", "price", "discount"],
         "properties": {
             "id": {"type": "integer"},
             "name": {"type": "string"},
-            "price": {"type": "number"}
+            "price": {"type": "number"},
+            "discount": {"type": "number", "minimum": 0, "maximum": 1}
         }
     }
 }
 
 product_detail_schema = {
     "type": "object",
-    "required": ["id", "name", "price"],
+    "required": ["id", "name", "price", "discount"],
     "properties": {
         "id": {"type": "integer"},
         "name": {"type": "string"},
-        "price": {"type": "number"}
+        "price": {"type": "number"},
+        "discount": {"type": "number", "minimum": 0, "maximum": 1}
     }
 }
 
 product_create_schema = {
     "type": "object",
-    "required": ["id", "name", "price"],
+    "required": ["id", "name", "price", "discount"],
     "properties": {
         "id": {"type": "integer"},
         "name": {"type": "string"},
-        "price": {"type": "number"}
+        "price": {"type": "number"},
+        "discount": {"type": "number", "minimum": 0, "maximum": 1}
     }
 }
 

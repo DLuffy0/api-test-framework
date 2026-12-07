@@ -1,412 +1,161 @@
-# 🧪 ReqRes 接口自动化测试框架
+# 接口自动化测试框架（Pytest + Requests + Flask Mock + Allure + CI）
 
-[![CI](https://github.com/StillStream-ink/reqres-api-pytest-allure/actions/workflows/pytest-auto.yml/badge.svg)](https://github.com/StillStream-ink/reqres-api-pytest-allure/actions)
-[![Python](https://img.shields.io/badge/Python-3.11-blue)](https://www.python.org/)
-[![Pytest](https://img.shields.io/badge/Pytest-8.x-green)](https://docs.pytest.org/)
-[![Allure](https://img.shields.io/badge/Allure-2.x-orange)](https://docs.qameta.io/allure/)
+面向接口回归的测试工程骨架：统一请求封装、YAML 数据驱动、JSON Schema 校验、接口与数据库双检、Allure 报告与 CI 质量门禁。业务场景为文章 / 商品 / 订单 / 评论 / 用户五个模块，全部由本地 Flask + SQLite Mock 提供，不依赖公网 API。
 
-> 基于 **Pytest + Requests + Allure** 的工程化数据驱动接口自动化测试框架。  
-> 支持 **5 大业务模块**、**59 个通过用例**、**JSON Schema 校验**、**数据库双检**、**并发执行**、**测试评分系统**、**Wireshark 抓包调试**，实现零外部依赖、稳定的接口回归测试。
+> 本项目基于开源仓库 [StillStream-ink/reqres-api-pytest-allure](https://github.com/StillStream-ink/reqres-api-pytest-allure) 二次开发。原作者实现了框架主干，本仓库在此基础上做了下述改造，改造内容与验证情况见下文。
 
 ---
 
-## 📊 项目数据总览
+## 一、项目定位
 
-| 指标 | 数值 |
-|------|------|
-| 📝 总用例数 | 64 个（59 passed + 5 skipped） |
-| ✅ 通过率 | 100%（有效通过率） |
-| ⏱️ 执行时间 | ~10 秒（全量回归） |
-| ⭐ 平均评分 | 20.0/20 |
-| 🧩 业务模块 | 5 个（文章/商品/订单/评论/用户） |
-| 🔌 Schema 校验 | 32 个接口 |
-
----
-
-## 📑 目录
-
-- [✨ 核心亮点](#-核心亮点)
-- [🛠 技术栈](#-技术栈)
-- [📂 项目结构](#-项目结构)
-- [⚙️ 多环境配置](#️-多环境配置)
-- [🚀 快速开始](#-快速开始)
-- [📊 报告预览](#-报告预览)
-- [🔍 Wireshark 抓包调试](#-wireshark-抓包调试)
-- [📋 测试范围](#-测试范围)
-- [🎯 核心能力清单](#-核心能力清单)
-- [💡 踩坑记录](#-踩坑记录)
-- [🔒 安全说明](#-安全说明)
-- [🎯 拓展方向](#-拓展方向)
+| 项 | 内容 |
+|----|------|
+| 定位 | 接口自动化回归框架，验证接口契约、数据落库一致性与参数边界行为 |
+| 被测对象 | 本地 Flask + SQLite Mock，5 个业务模块，零外部依赖 |
+| 技术栈 | Python 3.12、pytest、requests、Flask、SQLite、Allure、jsonschema、GitHub Actions |
+| 报告 | Allure（步骤级附件）+ 质量门禁通过率统计 |
+| 适用场景 | 接口回归、契约测试、参数边界与异常路径验证 |
 
 ---
 
-## ✨ 核心亮点
+## 二、我做了什么改造
 
-### V1：工程化框架
-- **统一 HTTP 封装**：集成 `tenacity` 自动重试，解决网络抖动
-- **工程化分层**：公共工具层、测试数据层、业务用例层解耦，易维护、易扩展
-- **YAML 数据驱动**：接口地址、请求参数、预期断言全部外置，新增用例零代码改动
-- **Fixture 链路传递**：上下游接口参数自动传递，支持完整业务链路串行测试
-- **Allure 可视化报告**：Feature/Story 业务模块划分、环境变量、多轮 Trend 趋势图
-- **GitHub Actions CI**：代码 Push 自动触发回归，持续左移接口质量校验
-
-### V2：本地 Mock + 质量门禁
-- **自研 Flask + SQLite Mock 服务**：彻底消除外部 API 不稳定导致的 `xfail` / `skip`
-- **接口 + 数据库双检**：接口返回成功后，直连数据库校验数据真实落库
-- **质量门禁脚本**：Allure 结果通过率低于 90% 自动阻断 CI，防止低质量代码发布
-- **多环境一键切换**：`API_ENV=test pytest` 即可切换测试环境，无需改动任何代码
-- **Allure 步骤拆解**：请求/响应/数据库记录/日志全部附件留痕，单用例可追溯、可排查
-
-### V3：进阶能力
-- **JSON Schema 校验**：自动验证响应数据结构，覆盖 32 个接口，确保字段类型和必填字段符合预期
-- **并发执行加速**：集成 `pytest-xdist`，用例并行执行，效率提升 10 倍以上
-- **测试数据自动清理**：每次测试结束后自动重置数据库，恢复到预置数据干净状态
-- **测试报告自动归档**：每次运行报告按时间戳自动归档到 `reports/` 目录，便于历史追溯
-- **测试用例评分系统**：综合用例执行结果、耗时、重跑次数，生成 0-20 分评分报告
-- **飞书自动通知**：测试完成后自动推送结果到飞书群，团队实时感知质量状态
-- **Wireshark 抓包调试**：支持实时抓取 5000 端口 HTTP 流量，快速定位接口问题
+1. **新增商品参数校验契约**（`common/mock_server.py`）
+   为 `products` 增加 `discount` 字段（取值 0~1），并对 `POST /products`、`PUT /products/{id}` 增加入参校验：`name` 必须为非空字符串、`price` 必须为非负数字、`discount` 必须落在 0~1；不合规返回 `400` 与具体错误明细。`PUT` 按部分更新语义，只校验实际传入的字段。
+2. **同步数据契约**（`config/schemas.py`、`config/api_data.yaml`）
+   三个商品 Schema 增加 `discount` 必填与区间约束；接口定义补入 `discount` 示例值，保持「接口定义 → Schema → 用例」三层一致。
+3. **新增边界与异常用例**（`cases/test_edge_cases.py`，8 条）
+   覆盖异常入参（缺必填字段、负价格、价格类型非法）、边界值（价格 0、折扣 0、折扣 1、折扣越界）、幂等性（重复删除同一商品）。既有用例文件的功能用例未改动。
+4. **新增 AI 用例草稿生成脚本**（`tools/gen_case_yaml.py`）
+   读取 `config/api_data.yaml`，按模板生成可直接评审的 YAML 用例草稿到 `reports/`。未配置 `LLM_API_KEY` 时纯本地生成、不联网；配置后调用 OpenAI 兼容接口生成用例描述，调用失败自动回退本地模板。本地模板模式已实际跑通并产出用例草稿；真实大模型调用路径待配置 Key 后验证。
+5. **修复既有安全问题**（`cases/test_mysql_demo.py`）
+   移除硬编码的 MySQL 默认密码，改为仅从 `MYSQL_PASSWORD` 环境变量读取。
+6. **重写本 README**，替换原项目的能力罗列，聚焦本仓库的实际改造与可验证证据。
 
 ---
 
-## 🛠 技术栈
+## 三、本地运行（Windows + Git Bash）
 
-| 技术 | 版本 | 说明 |
-|------|------|------|
-| Python | 3.11 | 开发语言 |
-| Pytest | 8.x | 测试框架，Fixture 实现业务链路依赖 |
-| Requests | 2.x | HTTP 接口请求库 |
-| Flask + SQLite | — | 本地 Mock 服务，零外部依赖 |
-| Tenacity | — | 失败自动重试 |
-| PyYAML | — | YAML 测试数据驱动 |
-| Allure | 2.x | 可视化测试报告、步骤拆解、附件 |
-| GitHub Actions | — | CI 流水线，提交自动执行回归 |
-| pytest-xdist | — | 并发执行加速 |
-| jsonschema | — | JSON Schema 数据结构校验 |
-| Locust | — | 性能测试 |
-| Wireshark | — | 网络抓包调试 |
+### 1. 准备环境
 
----
-
-## 📂 项目结构
-
-```text
-reqres-api-pytest-allure/
-├── 📁 .github/workflows/          # CI 流水线配置
-│   └── pytest-auto.yml
-├── 📁 assets/                     # 报告截图
-│   └── v2/                        # 当前版本截图
-├── 📁 cases/                      # 测试用例目录
-│   ├── test_api_demo.py           # 核心用例（30 个）
-│   ├── test_api_data_driven.py    # 数据驱动用例（13 个）
-│   ├── test_mysql_demo.py         # MySQL 集成测试（默认 skip）
-│   ├── test_user_flow.py          # 用户/帖子全链路（13 个）
-│   └── test_performance.py        # 性能测试（5 个）
-├── 📁 common/                     # 公共工具层
-│   ├── mock_server.py             # Flask + SQLite Mock 服务
-│   ├── quality_gate.py            # 质量门禁脚本
-│   ├── config_util.py             # 多环境配置读取
-│   ├── http_util.py               # 请求封装（含重试）
-│   ├── assert_util.py             # 断言封装
-│   ├── schema_util.py             # JSON Schema 校验工具
-│   ├── db_checker.py              # 数据库双检公共函数
-│   ├── feishu_notify.py           # 飞书通知（Webhook 从环境变量读取）
-│   └── yaml_util.py               # YAML 读取
-├── 📁 config/                     # 配置层
-│   ├── api_data.yaml              # 接口定义
-│   ├── env_config.yaml            # 环境配置
-│   ├── test_data.yaml             # 测试数据
-│   └── schemas.py                 # JSON Schema 定义
-├── 📁 reports/                    # 测试报告归档
-│   ├── report_YYYYMMDD_HHMMSS/    # 带时间戳的报告
-│   └── test_scores.txt            # 测试评分报告
-├── 📁 pcap/                       # Wireshark 抓包文件
-│   └── flask_traffic.pcapng       # 原始抓包数据
-├── 📁 screenshots/                # 调试截图
-├── 📄 conftest.py                 # pytest 全局 fixture
-├── 📄 pytest.ini                  # pytest 配置
-├── 📄 run_test.py                 # 一键执行脚本（含报告归档）
-├── 📄 start_mock.py               # Mock 服务启动脚本
-├── 📄 docker-compose.yml          # Docker 编排
-├── 📄 requirements.txt            # 依赖清单
-└── 📄 README.md                   # 本文件
-```
-
----
-
-## ⚙️ 多环境配置
-
-采用 **双文件分离架构**：接口定义与环境配置完全解耦，通过环境变量 `API_ENV` 一键切换。
-
-### 配置分层
-
-| 文件 | 职责 | 是否随环境变化 |
-|------|------|---------------|
-| `config/env_config.yaml` | 环境参数：base_url、timeout、db_name | ✅ 是 |
-| `config/api_data.yaml` | 接口定义：URL 路径、请求方法、请求体模板 | ❌ 否 |
-
-### `config/env_config.yaml`
-
-```yaml
-current: dev
-
-environments:
-  dev:
-    base_url: "http://127.0.0.1:5000"
-    timeout: 10
-    db_name: "test_mock.db"
-
-  test:
-    base_url: "http://192.168.1.100:8080"
-    timeout: 15
-    db_name: "test.db"
-
-  prod:
-    base_url: "https://api.example.com"
-    timeout: 30
-    db_name: "prod.db"
-
-  docker:
-    base_url: "http://mock:5000"
-    timeout: 15
-    db_name: "reqres_test"
-```
-
-### 环境切换方式
-
-| 场景 | 命令 |
-|------|------|
-| 本地开发（默认 dev） | `py -m pytest` |
-| 切换 test 环境 | `$env:API_ENV="test"; py -m pytest` |
-| 切换 prod 环境 | `$env:API_ENV="prod"; py -m pytest` |
-| 切换 docker 环境 | `$env:API_ENV="docker"; py -m pytest` |
-
----
-
-## 🚀 快速开始
-
-### 1. 克隆项目
 ```bash
-git clone https://github.com/StillStream-ink/reqres-api-pytest-allure.git
+git clone <你的仓库地址>
 cd reqres-api-pytest-allure
+python -m pip install -r requirements.txt
 ```
 
-### 2. 安装依赖
+### 2. 运行测试
+
+Mock 服务由 `conftest.py` 在 `dev` 环境自动拉起，无需手动启动。
+
 ```bash
-pip install -r requirements.txt
+# 全量回归
+python -m pytest cases/ -v
+
+# 仅新增的边界与异常用例
+python -m pytest cases/test_edge_cases.py -v
+
+# 切换到 test 环境
+API_ENV=test python -m pytest cases/ -v
 ```
 
-### 3. 配置环境变量（可选）
+### 3. 生成 Allure 报告
 
-飞书通知依赖 `FEISHU_WEBHOOK` 环境变量。不配置时会自动跳过：
-
-```powershell
-[Environment]::SetEnvironmentVariable("FEISHU_WEBHOOK", "你的飞书 Webhook 地址", "User")
-```
-
-### 4. 启动 Mock 服务
-
-**本地开发：**
-```bash
-python start_mock.py
-```
-
-**Docker 环境：**
-```bash
-docker-compose up
-```
-
-> `start_mock.py` 会自动识别运行环境（本地直接启动，Docker 中等待依赖就绪后再启动）。
-
-### 5. 执行测试
-```bash
-# 运行核心用例（30 个）
-py -m pytest cases/test_api_demo.py -v
-
-# 并行运行（推荐）
-py -m pytest cases/test_api_demo.py -n auto -v
-
-# 运行全量回归（64 个用例）
-py -m pytest cases/ -v
-
-# 切换 test 环境执行
-$env:API_ENV="test"; py -m pytest
-```
-
-### 6. 生成 Allure 报告
 ```bash
 allure serve allure-results
 ```
 
-### 7. 质量门禁检查
+### 4. 质量门禁
+
 ```bash
-py common/quality_gate.py
-# 预期输出：✅ 质量门禁通过（有效通过率 100% > 阈值 90%）
+python common/quality_gate.py
 ```
 
+通过率低于阈值（默认 90%）时脚本以非零退出码结束，可阻断 CI。跳过用例不计入通过率分母。
+
+### 5. AI 用例草稿生成
+
+```bash
+# 本地模板模式，不联网
+python tools/gen_case_yaml.py
+
+# 真实模型模式，Key 只走环境变量
+export LLM_API_KEY="你的 Key"
+python tools/gen_case_yaml.py
+```
+
+可选环境变量：`LLM_MODEL`（默认 `gpt-4o-mini`）、`LLM_BASE_URL`（默认 `https://api.openai.com/v1`）。生成的 YAML 位于 `reports/generated_cases_<timestamp>.yaml`，属草稿，需人工评审后再合并。
+
+> 仓库不包含任何 API Key。`.env`、`allure-results/`、`reports/` 均不入库。
+
 ---
 
-## 📊 报告预览
+## 四、模块与用例覆盖
 
-### 全量回归总览（64 用例 / 59 passed / 5 skipped / 100% 有效通过率）
-![Allure Overview](assets/v2/allure_overview_64.png)
+既有用例（仅 `test_mysql_demo.py` 修复了硬编码密码，其余功能用例未改动）：
 
-### 核心模块 30 用例 100% 通过
-![30 Passed](assets/v2/30_passed.png)
-
-### 全量 59 用例通过
-![59 Passed](assets/v2/59_passed.png)
-
-### 数据库双检步骤拆解
-![DB Check Steps](assets/v2/allure_db_check_steps.png)
-
-### 质量门禁 100% 通过
-![Quality Gate 100%](assets/v2/quality_gate_pass.png)
-
-### Locust 性能压测（21,653 请求，99.89% 成功率）
-
-![Locust Stats](assets/v2/locust_stats.png)
-
-在 50 并发下对 6 个核心接口进行压测，总请求数 21,653，失败 23 次，成功率 99.89%，平均响应时间 341ms，RPS 峰值达 150+。覆盖文章、商品、订单、评论、用户 5 个模块。
-
-## 🔍 Wireshark 抓包调试
-
-当接口自动化用例报错时，可以使用 Wireshark 抓包快速定位是脚本问题还是后端问题。
-
-### 操作步骤
-
-1. **启动 Mock 服务**
-   ```bash
-   python start_mock.py
-   ```
-
-2. **打开 Wireshark**，选择 `Adapter for loopback traffic capture`（回环网卡）
-
-3. **设置过滤器**
-   ```text
-   tcp.port == 5000
-   ```
-
-4. **运行测试用例**
-   ```bash
-   py -m pytest cases/test_api_demo.py -v
-   ```
-
-5. **右键点击 HTTP 数据包** → 追踪流 → HTTP 流，查看完整请求和响应内容
-
-### 判断标准
-
-| 情况 | 结论 |
+| 文件 | 内容 |
 |------|------|
-| 请求参数与预期不一致 | Bug 在测试脚本 |
-| 请求正确，后端返回异常 | Bug 在服务端 |
+| `cases/test_api_demo.py` | 文章 / 商品 / 订单 / 评论的 CRUD、Schema 校验、接口与数据库双检 |
+| `cases/test_api_data_driven.py` | 文章模块 YAML 数据驱动、响应结构校验、业务链路 |
+| `cases/test_user_flow.py` | 帖子与用户全流程、404 异常、空 body 兼容、非法 ID 参数化（默认跳过） |
+| `cases/test_mysql_demo.py` | MySQL 落库一致性（当前 Mock 使用 SQLite，默认跳过） |
+| `cases/test_performance.py` | 性能相关用例 |
 
-### 抓包截图示例
+本次新增 `cases/test_edge_cases.py`，共 8 条：
 
-**HTTP 流完整对话：**
-![HTTP Stream](assets/v2/debug_http_stream.png)
-
-**数据包列表：**
-![Packet List](assets/v2/debug_packet_list.png)
-
----
-
-## 📋 测试范围
-
-### 核心模块（`test_api_demo.py`，30 个用例）
-
-| 模块 | 用例数 | 覆盖功能 |
-|------|--------|----------|
-| 文章模块 | 9 | CRUD + 参数化 + 数据库双检 + Schema 校验 |
-| 商品模块 | 7 | 完整 CRUD + 数据库双检 + Schema 校验 |
-| 订单模块 | 7 | 完整 CRUD + 数据库双检 + Schema 校验 |
-| 评论模块 | 7 | 完整 CRUD + 数据库双检 + Schema 校验 |
-| **合计** | **30** | **100% 通过率，平均评分 20/20** |
-
-### 全量回归（64 个用例）
-
-| 模块 | 数量 | 状态 |
+| 类别 | 用例 | 断言 |
 |------|------|------|
-| 核心模块（文章/商品/订单/评论） | 30 | ✅ 全部通过 |
-| 数据驱动（`test_api_data_driven.py`） | 13 | ✅ 全部通过 |
-| 性能测试（`test_performance.py`） | 5 | ✅ 全部通过 |
-| MySQL 集成测试（`test_mysql_demo.py`） | 3 | ⏭️ 默认跳过（详见下方说明） |
-| 用户/帖子模块（`test_user_flow.py`） | 13 | ✅ 8 passed + 5 skipped |
-| **合计** | **64** | **59 passed，5 skipped** |
+| 异常入参 | `test_create_product_missing_name` | 缺 `name` 返回 400 |
+| 异常入参 | `test_create_product_negative_price` | 负价格返回 400 |
+| 异常入参 | `test_create_product_price_wrong_type` | 字符串价格返回 400 |
+| 边界值 | `test_create_product_zero_price` | 价格 0 创建成功且原值保留 |
+| 边界值 | `test_create_product_discount_zero` | 折扣 0 合法 |
+| 边界值 | `test_create_product_discount_full` | 折扣 1 合法 |
+| 边界值 | `test_create_product_discount_out_of_range` | 折扣 1.01 返回 400 |
+| 幂等性 | `test_delete_product_twice` | 首次 200，二次 404 |
 
-### 关于 skipped 用例
+**未纳入**的两类场景及原因：
 
-- **MySQL 集成测试**：本项目 Mock 服务使用 SQLite 实现（`USE_MYSQL=False`），MySQL 相关用例在环境未就绪时自动跳过。需要启用时，配置 MySQL 环境变量后移除 `pytestmark` 即可。
-- **用户模块部分用例**：依赖更完整的用户业务流程，通过环境变量 `RUN_SKIPPED=1` 启用。
-
-**跳过用例不计入通过率分母**——质量门禁脚本已实现该逻辑，防止"跳过失败用例来凑通过率"。
-
----
-
-## 🎯 核心能力清单
-
-| 能力 | 状态 |
-|------|------|
-| 接口功能测试（59 个用例） | ✅ |
-| 数据库双检（接口 + SQLite 一致性） | ✅ |
-| JSON Schema 校验（32 个接口） | ✅ |
-| Allure 可视化报告 | ✅ |
-| 报告自动归档（带时间戳） | ✅ |
-| 测试数据自动清理 | ✅ |
-| 并发执行加速（pytest-xdist） | ✅ |
-| 测试用例评分系统（0-20 分） | ✅ |
-| 飞书自动通知（Webhook 环境变量化） | ✅ |
-| Wireshark 抓包调试 | ✅ |
-| 性能测试（Locust） | ✅ |
-| 质量门禁（90% 阈值，跳过不计入分母） | ✅ |
-| CI/CD（GitHub Actions） | ✅ |
-| Docker 一键运行 | ✅ |
+- 越权 403：当前 Mock 无鉴权与资源归属契约，新增该场景需要改动公开签名，超出本次范围。
+- 额外数据库双检：既有用例已覆盖文章 / 商品 / 订单 / 评论的创建与更新落库校验，重复编写无增量价值。
 
 ---
 
-## 💡 踩坑记录
+## 五、报告与 CI 配置
 
-| 问题 | 原因 | 解决方案 |
-|------|------|----------|
-| POST 新增后查询 404 | JSONPlaceholder 仅模拟成功，不持久化数据 | 自研 Flask + SQLite 本地 Mock 服务 |
-| 公网接口偶发失败 | 网络抖动 | 集成 `tenacity` 自动重试 |
-| JSON Schema 安装失败 | C 盘空间不足 | 清理磁盘空间，删除 allure-report 等大文件 |
-| 并发执行时 `FileExistsError` | 多个 worker 同时创建目录 | 使用 `dirs_exist_ok=True` 和异常捕获 |
-| Docker 容器缺少 jsonschema | `requirements.txt` 未包含 | 添加 `jsonschema>=4.0.0` |
-| Wireshark 抓不到 5000 端口流量 | 没有选择回环网卡 | 必须选择 `Adapter for loopback traffic capture` |
-| 飞书 `post` 消息不支持 `lark_md` 标签 | 消息类型和标签不匹配 | 改用 `interactive` 卡片消息 |
+Allure 报告按 Feature / Story 组织，每个用例内含请求、响应、数据库记录与 Schema 校验步骤附件，失败可直接定位到具体环节。
 
----
+- 报告执行环境信息由 `conftest.py` 自动写入 `allure-results/environment.properties`。
+- 本地报告产物：`allure-results/`，通过 `allure serve` 查看。
+- CI：已配置 GitHub Actions 流水线：push / PR 触发回归，质量门禁在通过率低于阈值时阻断流水线。运行记录以仓库 Actions 页面为准。
+- Docker 版流水线为手动触发，目前尚未在 CI 环境验证。
 
-## 🔒 安全说明
+### 实测结果
 
-本项目在安全方面做了以下处理：
+| 项 | 内容 |
+|----|------|
+| 命令 | `python -m pytest cases/ -v` |
+| 结果 | 67 passed, 5 skipped, 0 failed |
+| 耗时 | 约 9–17s（两次实测 8.67s / 17.05s，受冷启动影响） |
+| 环境 | Windows + 本地 Flask Mock（SQLite） |
+| 测试日期 | 2026-12-07、2026-12-08 两次实测 |
 
-- **敏感信息环境变量化**：飞书 Webhook 地址、数据库密码通过环境变量注入，不硬编码到代码或配置文件中
-- **`.gitignore` 排除敏感文件**：`.env`、`allure-results/`、`reports/` 等运行产物不进仓库
-- **质量门禁防作弊**：跳过用例不计入通过率分母，避免"跳过失败用例凑数"
-- **最小权限原则**：Mock 服务按需连接数据库，不需要的数据库权限不授予
+5 条 skipped 均来自 `test_user_flow.py` 的既有条件跳过（需设置 `RUN_SKIPPED=1` 才执行），非本次改动引入。
 
----
-
-## 🎯 拓展方向
-
-- ✅ 自研本地 Mock 服务，消除外部 API 依赖
-- ✅ 接口 + 数据库双向断言
-- ✅ JSON Schema 数据结构校验
-- ✅ 并发执行加速
-- ✅ 测试数据自动清理
-- ✅ 测试报告自动归档
-- ✅ 测试用例评分系统
-- ✅ 飞书自动通知
-- ✅ Wireshark 抓包调试能力
-- ✅ 质量门禁，CI 不达标阻断发布
-- ✅ 多环境配置分离，支持 dev / test / prod / docker 一键切换
-- ✅ Docker 容器化运行
-- ✅ 性能测试（Locust）
-- ✅ 敏感信息环境变量化
-- ⬜ 钉钉 / 企业微信消息推送
-- ⬜ 接入真实数据库，替换 SQLite Mock
+> 说明：以上数字均来自本机实际执行输出，未经估算。
 
 ---
 
-⭐ 如果这个项目对你有帮助，请点个 Star 支持一下！
+## 六、来源与真实接口待验证说明
+
+- **代码来源**：框架主干来自 [StillStream-ink/reqres-api-pytest-allure](https://github.com/StillStream-ink/reqres-api-pytest-allure)，本仓库为二次开发，改造点见第二节。
+- **验收方式**：全部验收基于本地 Mock 服务与公开接口路径，未执行真实业务系统的端到端验证。
+- **真实业务接口待阶段 1 验证**：当前所有结论仅适用于 Mock 实现；对接真实服务后，需重新确认状态码、错误响应体结构与字段约束，尤其是本次新增的 400 校验分支与 `discount` 字段。
+- **密钥与敏感信息**：测试脚本中的数据库凭据从环境变量读取；`docker-compose.yml` 中的密码仅为本地 Mock 容器的示例值，不涉及真实系统凭据。
+
+---
+
+## 许可证与致谢
+
+上游仓库未声明开源许可证。二次开发前请自行确认上游使用条款；本仓库保留来源链接与致谢。
