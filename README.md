@@ -145,6 +145,10 @@ Allure 报告按 Feature / Story 组织，每个用例内含请求、响应、�
 
 > 说明：以上数字均来自本机实际执行输出，未经估算。
 
+**Allure 报告概览**（`allure generate allure-results -o allure-report --clean` 生成，图中 72 用例 = 67 通过 + 5 跳过，与上方实测结果一一对应）：
+
+![Allure 报告概览](docs/images/allure-overview.png)
+
 ---
 
 ## 六、来源与真实接口待验证说明

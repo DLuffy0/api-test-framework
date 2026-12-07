@@ -128,7 +128,7 @@ def allure_executor_info():
         "type": "local",
         "buildName": "Local-Dev",
         "buildUrl": "",
-        "reportName": "ReqRes API自动化报告"
+        "reportName": "接口自动化测试报告"
     }
     with open("allure-results/executor.json", "w", encoding="utf-8") as f:
         json.dump(executor, f, ensure_ascii=False, indent=2)
@@ -139,7 +139,7 @@ def allure_environment():
     """自动生成 environment.properties（UTF-8 编码，支持中文），整个会话只写一次"""
     os.makedirs("allure-results", exist_ok=True)
 
-    env_content = f"""Project=ReqRes接口自动化测试
+    env_content = f"""Project=API Automation Framework
 BaseUrl={BASE_URL}
 Environment={ENV_NAME}
 Timeout={TIMEOUT}
@@ -147,8 +147,8 @@ Framework=pytest
 Python={platform.python_version()}
 System={platform.system()} {platform.release()}
 Executor=Local-Dev
-TestDesign=等价类划分、边界值分析、场景法
-Coverage=文章、商品、订单、评论、用户
+TestDesign=Equivalence Partitioning / Boundary Value / Scenarios
+Coverage=Posts / Products / Orders / Comments / Users
 """
     with open("allure-results/environment.properties", "w", encoding="utf-8") as f:
         f.write(env_content)
