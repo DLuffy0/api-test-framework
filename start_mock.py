@@ -17,7 +17,7 @@ if IS_DOCKER:
                 port=int(os.environ.get("MYSQL_PORT", "3306")),
                 user=os.environ.get("MYSQL_USER", "testuser"),
                 password=os.environ.get("MYSQL_PASSWORD", "testpass"),
-                database=os.environ.get("MYSQL_DB", "reqres_test"),
+                database=os.environ.get("MYSQL_DB", "api_test_db"),
                 charset="utf8mb4",
                 connect_timeout=5
             )

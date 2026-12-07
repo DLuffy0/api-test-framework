@@ -129,7 +129,7 @@ Allure 报告按 Feature / Story 组织，每个用例内含请求、响应、�
 - 报告执行环境信息由 `conftest.py` 自动写入 `allure-results/environment.properties`。
 - 本地报告产物：`allure-results/`，通过 `allure serve` 查看。
 - CI：已配置 GitHub Actions 流水线：push / PR 触发回归，质量门禁在通过率低于阈值时阻断流水线。运行记录以仓库 Actions 页面为准。
-- Docker 版流水线为手动触发，目前尚未在 CI 环境验证。
+- Docker 版流水线为手动触发，本地已用 Docker Compose 实测通过（见下方 Docker 实测）。
 
 ### 实测结果
 
@@ -144,6 +144,8 @@ Allure 报告按 Feature / Story 组织，每个用例内含请求、响应、�
 5 条 skipped 均来自 `test_user_flow.py` 的既有条件跳过（需设置 `RUN_SKIPPED=1` 才执行），非本次改动引入。
 
 > 说明：以上数字均来自本机实际执行输出，未经估算。
+
+**Docker 实测**（2026-12-08）：`docker compose up -d --build` 编排通过，`api_test_mysql` 状态 healthy、`api_test_mock` 就绪、`api_test_runner` 退出码 0；容器内执行全量用例输出 `72 passed in 18.45s`（容器内 `RUN_SKIPPED=1`，5 条条件跳过用例一并执行）。CI 环境的 Docker 流水线尚未触发。
 
 **Allure 报告概览**（`allure generate allure-results -o allure-report --clean` 生成，图中 72 用例 = 67 通过 + 5 跳过，与上方实测结果一一对应）：
 

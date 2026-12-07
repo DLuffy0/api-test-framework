@@ -26,4 +26,4 @@ environments:
   docker:
     base_url: "http://mock:5000"
     timeout: 15
-    db_name: "reqres_test"
+    db_name: "api_test_db"

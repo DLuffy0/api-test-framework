@@ -5,10 +5,21 @@ import argparse
 
 def check_pass_rate(allure_json_dir="allure-results", threshold=90):
     """
-    质量门禁：统计Allure结果通过率，低于阈值阻断CI
+    质量门禁：统计本轮 Allure 结果通过率，低于阈值阻断 CI
     """
     if not os.path.exists(allure_json_dir):
         raise FileNotFoundError(f"目录不存在：{allure_json_dir}")
+
+    # 读取 conftest 写入的本轮开始时间，只统计本轮产生的 result.json，
+    # 避免多次运行结果在目录里累加（例如连跑两轮显示 144 条）
+    session_marker = os.path.join(allure_json_dir, ".session_start")
+    since = None
+    if os.path.exists(session_marker):
+        try:
+            with open(session_marker, "r", encoding="utf-8") as f:
+                since = float(f.read().strip())
+        except (ValueError, OSError):
+            since = None
 
     total = 0
     passed = 0
@@ -20,6 +31,8 @@ def check_pass_rate(allure_json_dir="allure-results", threshold=90):
             continue
         
         filepath = os.path.join(allure_json_dir, fname)
+        if since is not None and os.path.getmtime(filepath) < since:
+            continue  # 上一轮遗留结果，不计入本轮统计
         try:
             with open(filepath, "r", encoding="utf-8") as f:
                 data = json.load(f)

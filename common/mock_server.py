@@ -11,7 +11,7 @@ app = Flask(__name__)
 USE_MYSQL = False  # 保持 False，使用 SQLite
 
 # SQLite 路径
-DB_PATH = "reqres.db"
+DB_PATH = "api_test.db"
 
 # MySQL 配置（保留兼容，但 USE_MYSQL=False 时用不到）
 DB_CONFIG = {

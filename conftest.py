@@ -25,10 +25,18 @@ ENV_NAME = ENV_CONFIG["env_name"]
 
 # ==================== 测试报告存档（历史趋势图） ====================
 def archive_results():
-    """每次运行前把旧结果归档到 history/ 目录"""
+    """把上一轮结果归档到 history/ 目录，并写入本轮开始时间标记。
+
+    多次运行的结果会一直堆在 allure-results 里，若门禁统计全部文件，
+    连跑两轮就会显示 144 条。这里只做两件事：复制归档 + 打时间戳标记，
+    不删除任何结果文件；质量门禁按该标记只统计本轮产生的用例。
+    """
     results_dir = "allure-results"
     history_dir = "allure-history"
-    if os.path.exists(results_dir):
+    os.makedirs(results_dir, exist_ok=True)
+
+    entries = [n for n in os.listdir(results_dir) if n != ".session_start"]
+    if entries:
         os.makedirs(history_dir, exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
         archive_path = os.path.join(history_dir, timestamp)
@@ -37,6 +45,10 @@ def archive_results():
             logger.info(f"📦 历史结果已存档: {archive_path}")
         except FileExistsError:
             logger.warning(f"⚠️ 历史结果已存在，跳过存档: {archive_path}")
+
+    # 本轮开始时间：质量门禁只统计 mtime 不早于该时刻的结果文件
+    with open(os.path.join(results_dir, ".session_start"), "w", encoding="utf-8") as f:
+        f.write(str(time.time()))
 
 
 # 在 session 开始时执行归档

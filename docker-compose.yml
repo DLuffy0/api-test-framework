@@ -1,12 +1,10 @@
-version: '3.8'
-
 services:
   mysql:
     image: mysql:8.0
-    container_name: reqres_mysql
+    container_name: api_test_mysql
     environment:
       MYSQL_ROOT_PASSWORD: root123
-      MYSQL_DATABASE: reqres_test
+      MYSQL_DATABASE: api_test_db
       MYSQL_USER: testuser
       MYSQL_PASSWORD: testpass
     ports:
@@ -23,7 +21,7 @@ services:
 
   mock:
     build: .
-    container_name: reqres_mock
+    container_name: api_test_mock
     ports:
       - "5000:5000"
     environment:
@@ -33,7 +31,7 @@ services:
       - MYSQL_PORT=3306
       - MYSQL_USER=testuser
       - MYSQL_PASSWORD=testpass
-      - MYSQL_DB=reqres_test
+      - MYSQL_DB=api_test_db
       - USE_MYSQL=False
     depends_on:
       mysql:
@@ -45,7 +43,7 @@ services:
 
   test:
     build: .
-    container_name: reqres_test
+    container_name: api_test_runner
     depends_on:
       mock:
         condition: service_started

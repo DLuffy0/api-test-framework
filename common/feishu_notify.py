@@ -37,7 +37,7 @@ def send_feishu_message(title, content, status="success"):
                     "tag": "note",
                     "elements": [
                         {
-                            "content": f"🏷️ 项目: reqres_api_test",
+                            "content": f"🏷️ 项目: API 自动化测试",
                             "tag": "plain_text"
                         }
                     ]

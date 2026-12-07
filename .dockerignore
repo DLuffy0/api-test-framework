@@ -21,4 +21,7 @@ coverage.xml
 .pytest_cache/
 .hypothesis/
 allure-results/
+allure-report/
+allure-history/
+reports/
 test_mock.db
